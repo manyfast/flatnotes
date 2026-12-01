@@ -91,7 +91,7 @@ function init() {
       if (results.value.length > 0) {
         loadingIndicator.value.setLoaded();
       } else {
-        loadingIndicator.value.setFailed("No Results", mdiMagnify);
+        loadingIndicator.value.setFailed("No notes match your search", mdiMagnify);
       }
     })
     .catch((error) => {
