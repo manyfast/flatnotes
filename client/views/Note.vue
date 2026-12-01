@@ -3,7 +3,7 @@
   <ConfirmModal
     v-model="isDeleteModalVisible"
     title="Confirm Deletion"
-    :message="`Are you sure you want to delete the note '${note.title}'?`"
+    :message="`Are you sure you want to delete the note '${note.title}'? It will be moved to the .trash folder.`"
     confirmButtonText="Delete"
     confirmButtonStyle="danger"
     @confirm="deleteConfirmedHandler"
@@ -269,7 +269,7 @@ function deleteHandler() {
 function deleteConfirmedHandler() {
   deleteNote(note.value.title)
     .then(() => {
-      toast.add(getToastOptions("Note deleted ✓", "Success", "success"));
+      toast.add(getToastOptions("Note moved to trash ✓", "Success", "success"));
       router.push({ name: "home" });
     })
     .catch((error) => {
