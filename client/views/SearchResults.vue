@@ -31,9 +31,11 @@
           </div>
           <!-- Last Modified and Content Highlights -->
           <div>
-            <span class="text-theme-text-muted">{{
-              result.lastModifiedAsString
-            }}</span>
+            <span
+              class="text-theme-text-muted"
+              :title="result.lastModifiedAsString"
+              >{{ result.lastModifiedAsDate.toLocaleDateString() }}</span
+            >
             <span v-if="result.contentHighlights"> - </span>
             <span
               v-html="result.contentHighlights"
