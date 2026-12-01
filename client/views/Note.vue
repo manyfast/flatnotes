@@ -54,6 +54,14 @@
 
       <!-- Buttons -->
       <div class="flex shrink-0 self-end md:self-baseline print:hidden">
+        <!-- Download Button -->
+        <CustomButton
+          v-show="!isNewNote && !editMode"
+          label="Download"
+          :iconPath="mdilDownload"
+          @click="downloadHandler"
+          class="mr-1"
+        />
         <!-- Duplicate Button -->
         <CustomButton
           v-show="canModify && !isNewNote && !editMode"
@@ -142,6 +150,7 @@ import {
   mdilContentDuplicate,
   mdilContentSave,
   mdilDelete,
+  mdilDownload,
 } from "@mdi/light-js";
 import Mousetrap from "mousetrap";
 import { useToast } from "primevue/usetoast";
@@ -299,6 +308,21 @@ function duplicateHandler() {
         apiErrorHandler(error, toast);
       }
     });
+}
+
+// Note Download
+function downloadHandler() {
+  const blob = new Blob([note.value.content ?? ""], {
+    type: "text/markdown;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${note.value.title}.md`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 // Note Saving
