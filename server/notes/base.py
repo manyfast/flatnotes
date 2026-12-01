@@ -1,7 +1,13 @@
 from abc import ABC, abstractmethod
 from typing import Literal
 
-from .models import Note, NoteCreate, NoteUpdate, SearchResult
+from .models import (
+    Note,
+    NoteCreate,
+    NoteUpdate,
+    SearchResult,
+    TagCount,
+)
 
 
 class BaseNotes(ABC):
@@ -39,4 +45,10 @@ class BaseNotes(ABC):
     @abstractmethod
     def get_tags(self) -> list[str]:
         """Get a list of all indexed tags."""
+        pass
+
+    @abstractmethod
+    def get_tag_counts(self) -> list[TagCount]:
+        """Get each tag in use with the number of notes using it, most used
+        first."""
         pass

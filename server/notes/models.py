@@ -35,6 +35,11 @@ class NoteUpdate(CustomBaseModel):
     new_content: Optional[str] = Field(None)
 
 
+class TagCount(CustomBaseModel):
+    tag: str
+    count: int
+
+
 class SearchResult(CustomBaseModel):
     title: str
     last_modified: float

@@ -34,6 +34,33 @@
           ><CustomButton :iconPath="mdiDotsHorizontal"
         /></RouterLink>
       </LoadingIndicator>
+
+      <!-- Tags -->
+      <template v-if="showTags">
+        <p
+          class="mb-2 mt-2 text-xs font-bold uppercase text-theme-text-very-muted"
+        >
+          Tags
+        </p>
+        <div class="flex flex-wrap justify-center gap-1">
+          <RouterLink
+            v-for="tagCount in visibleTags"
+            :key="tagCount.tag"
+            :to="{
+              name: 'search',
+              query: {
+                [params.searchTerm]: '#' + tagCount.tag,
+                [params.sortBy]: searchSortOptions.lastModified,
+              },
+            }"
+            :title="`Show notes tagged #${tagCount.tag}`"
+            class="rounded-full bg-theme-background-elevated px-2 py-0.5 text-sm hover:text-theme-brand"
+          >
+            #{{ tagCount.tag }}
+            <span class="text-theme-text-muted">{{ tagCount.count }}</span>
+          </RouterLink>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -41,21 +68,39 @@
 <script setup>
 import { mdiDotsHorizontal } from "@mdi/js";
 import { useToast } from "primevue/usetoast";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 
-import { apiErrorHandler, getNotes } from "../api.js";
+import { apiErrorHandler, getNotes, getTagCounts } from "../api.js";
 import CustomButton from "../components/CustomButton.vue";
 import LoadingIndicator from "../components/LoadingIndicator.vue";
 import Logo from "../components/Logo.vue";
-import { searchSortOptions } from "../constants.js";
+import { params, searchSortOptions } from "../constants.js";
 import { useGlobalStore } from "../globalStore.js";
 import SearchInput from "../partials/SearchInput.vue";
 
 const globalStore = useGlobalStore();
 const loadingIndicator = ref();
 const notes = ref([]);
+const tagCounts = ref([]);
 const toast = useToast();
+
+const showTags = computed(
+  () => !globalStore.config.homeTagsHide && tagCounts.value.length > 0,
+);
+const visibleTags = computed(() =>
+  tagCounts.value.slice(0, globalStore.config.homeTagsLimit),
+);
+
+function loadTags() {
+  getTagCounts()
+    .then((data) => {
+      tagCounts.value = data;
+    })
+    .catch((error) => {
+      apiErrorHandler(error, toast);
+    });
+}
 
 function init() {
   if (globalStore.config.quickAccessHide) {
@@ -84,4 +129,5 @@ function init() {
 // Watch to allow for delayed config load.
 watch(() => globalStore.config.hideRecentlyModified, init);
 onMounted(init);
+onMounted(loadTags);
 </script>

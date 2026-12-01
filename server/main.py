@@ -19,7 +19,13 @@ from auth.models import Login, Token
 from global_config import AuthType, GlobalConfig, GlobalConfigResponseModel
 from helpers import replace_base_href
 from notes.base import BaseNotes
-from notes.models import Note, NoteCreate, NoteUpdate, SearchResult
+from notes.models import (
+    Note,
+    NoteCreate,
+    NoteUpdate,
+    SearchResult,
+    TagCount,
+)
 
 global_config = GlobalConfig()
 auth: BaseAuth = global_config.load_auth()
@@ -183,6 +189,17 @@ def get_tags():
     return note_storage.get_tags()
 
 
+@router.get(
+    "/api/tag-counts",
+    dependencies=auth_deps,
+    response_model=List[TagCount],
+)
+def get_tag_counts():
+    """Get each tag in use with the number of notes using it, most used
+    first."""
+    return note_storage.get_tag_counts()
+
+
 # endregion
 
 
@@ -197,6 +214,8 @@ def get_config():
         quick_access_term=global_config.quick_access_term,
         quick_access_sort=global_config.quick_access_sort,
         quick_access_limit=global_config.quick_access_limit,
+        home_tags_hide=global_config.home_tags_hide,
+        home_tags_limit=global_config.home_tags_limit,
     )
 
 

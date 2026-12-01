@@ -14,6 +14,8 @@ class GlobalConfig:
         self.quick_access_term: str = self._quick_access_term()
         self.quick_access_sort: str = self._quick_access_sort()
         self.quick_access_limit: int = self._quick_access_limit()
+        self.home_tags_hide: bool = self._home_tags_hide()
+        self.home_tags_limit: int = self._home_tags_limit()
         self.path_prefix: str = self._load_path_prefix()
 
     def load_auth(self):
@@ -90,6 +92,18 @@ class GlobalConfig:
         key = "FLATNOTES_QUICK_ACCESS_LIMIT"
         return get_env(key, mandatory=False, default=6, cast_int=True)
 
+    def _home_tags_hide(self):
+        key = "FLATNOTES_HOME_TAGS_HIDE"
+        return get_env(key, mandatory=False, default=False, cast_bool=True)
+
+    def _home_tags_limit(self):
+        key = "FLATNOTES_HOME_TAGS_LIMIT"
+        value = get_env(key, mandatory=False, default=12, cast_int=True)
+        if value < 1:
+            logger.error(f"Invalid value '{value}' for {key}. Must be >= 1.")
+            sys.exit(1)
+        return value
+
     def _load_path_prefix(self):
         key = "FLATNOTES_PATH_PREFIX"
         value = get_env(key, mandatory=False, default="")
@@ -116,3 +130,5 @@ class GlobalConfigResponseModel(CustomBaseModel):
     quick_access_term: str
     quick_access_sort: str
     quick_access_limit: int
+    home_tags_hide: bool
+    home_tags_limit: int

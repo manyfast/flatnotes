@@ -14,7 +14,7 @@ from whoosh.highlight import ContextFragmenter, WholeFragmenter
 from whoosh.index import Index, LockError
 from whoosh.qparser import MultifieldParser
 from whoosh.qparser.dateparse import DateParserPlugin
-from whoosh.query import Every
+from whoosh.query import Every, Term
 from whoosh.searching import Hit
 from whoosh.support.charset import accent_map
 
@@ -22,7 +22,13 @@ from helpers import get_env, is_valid_filename
 from logger import logger
 
 from ..base import BaseNotes
-from ..models import Note, NoteCreate, NoteUpdate, SearchResult
+from ..models import (
+    Note,
+    NoteCreate,
+    NoteUpdate,
+    SearchResult,
+    TagCount,
+)
 
 MARKDOWN_EXT = ".md"
 INDEX_SCHEMA_VERSION = "5"
@@ -158,6 +164,20 @@ class FileSystemNotes(BaseNotes):
         with self.index.reader() as reader:
             tags = reader.field_terms("tags")
             return [tag for tag in tags]
+
+    def get_tag_counts(self) -> list[TagCount]:
+        """Return each tag in use with the number of notes tagged with it,
+        sorted by count (descending) then tag name. Tags only present on
+        deleted notes are excluded."""
+        self._sync_index_with_retry()
+        with self.index.searcher() as searcher:
+            counts = []
+            for tag in searcher.reader().field_terms("tags"):
+                query = Term("tags", tag)
+                count = sum(1 for _ in searcher.docs_for_query(query))
+                if count:
+                    counts.append(TagCount(tag=tag, count=count))
+        return sorted(counts, key=lambda t: (-t.count, t.tag))
 
     @property
     def _index_path(self):
