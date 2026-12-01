@@ -288,6 +288,9 @@ class FileSystemNotes(BaseNotes):
     @classmethod
     def _pre_process_search_term(cls, term):
         term = term.strip()
+        # Treat an empty search as "show all notes"
+        if not term:
+            return "*"
         # Replace "#tagname" with "tags:tagname"
         term = re.sub(
             cls.TAGS_WITH_HASH_RE,
