@@ -63,6 +63,19 @@ Mousetrap.bindGlobal("ctrl+alt+h", () => {
   }
 });
 
+// '?' to show keyboard shortcuts
+Mousetrap.bind("?", () => {
+  if (route.name !== "login") {
+    toast.add({
+      severity: "info",
+      summary: "Keyboard shortcuts",
+      detail: "/ Search · Ctrl+Alt+N New note · Ctrl+Alt+H Home",
+      life: 6000,
+    });
+    return false;
+  }
+});
+
 getConfig()
   .then((data) => {
     globalStore.config = data;
