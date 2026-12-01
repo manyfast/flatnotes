@@ -5,7 +5,10 @@
 
     <LoadingIndicator ref="loadingIndicator" class="flex-1">
       <!-- Sort By -->
-      <div class="flex justify-end">
+      <div class="flex items-center justify-between">
+        <span class="mb-1 px-2 text-sm text-theme-text-muted">
+          {{ results.length }} {{ results.length === 1 ? "result" : "results" }}
+        </span>
         <CustomButton
           :label="`Sort By: ${sortByName}`"
           :iconPath="mdiSort"
