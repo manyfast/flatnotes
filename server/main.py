@@ -127,6 +127,24 @@ if global_config.auth_type != AuthType.READ_ONLY:
         except FileNotFoundError:
             raise HTTPException(404, api_messages.note_not_found)
 
+    # Duplicate Note
+    @router.post(
+        "/api/notes/{title}/duplicate",
+        dependencies=auth_deps,
+        response_model=Note,
+    )
+    def duplicate_note(title: str):
+        """Create a copy of an existing note."""
+        try:
+            return note_storage.duplicate(title)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail=api_messages.invalid_note_title,
+            )
+        except FileNotFoundError:
+            raise HTTPException(404, api_messages.note_not_found)
+
     # Delete Note
     @router.delete(
         "/api/notes/{title}",

@@ -21,6 +21,11 @@ class BaseNotes(ABC):
         pass
 
     @abstractmethod
+    def duplicate(self, title: str) -> Note:
+        """Duplicate a specific note under a new, unique title."""
+        pass
+
+    @abstractmethod
     def delete(self, title: str) -> None:
         """Delete a specific note.""" ""
         pass

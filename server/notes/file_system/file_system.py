@@ -101,6 +101,21 @@ class FileSystemNotes(BaseNotes):
             last_modified=os.path.getmtime(filepath),
         )
 
+    def duplicate(self, title: str) -> Note:
+        """Duplicate a specific note under a new, unique title.
+
+        The copy is titled "<title> (copy)". If that already exists, a number
+        is appended e.g. "<title> (copy 2)", "<title> (copy 3)" etc.
+        """
+        is_valid_filename(title)
+        source = self.get(title)
+        new_title = f"{title} (copy)"
+        counter = 2
+        while os.path.isfile(self._path_from_title(new_title)):
+            new_title = f"{title} (copy {counter})"
+            counter += 1
+        return self.create(NoteCreate(title=new_title, content=source.content))
+
     def delete(self, title: str) -> None:
         """Delete a specific note."""
         is_valid_filename(title)

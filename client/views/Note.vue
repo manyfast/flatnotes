@@ -54,6 +54,14 @@
 
       <!-- Buttons -->
       <div class="flex shrink-0 self-end md:self-baseline print:hidden">
+        <!-- Duplicate Button -->
+        <CustomButton
+          v-show="canModify && !isNewNote && !editMode"
+          label="Duplicate"
+          :iconPath="mdilContentDuplicate"
+          @click="duplicateHandler"
+          class="mr-1"
+        />
         <!-- Delete Button -->
         <CustomButton
           v-show="canModify && !isNewNote"
@@ -120,7 +128,11 @@
 
 <script setup>
 import { mdiNoteOffOutline } from "@mdi/js";
-import { mdilContentSave, mdilDelete } from "@mdi/light-js";
+import {
+  mdilContentDuplicate,
+  mdilContentSave,
+  mdilDelete,
+} from "@mdi/light-js";
 import Mousetrap from "mousetrap";
 import { useToast } from "primevue/usetoast";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
@@ -131,6 +143,7 @@ import {
   createAttachment,
   createNote,
   deleteNote,
+  duplicateNote,
   getNote,
   updateNote,
 } from "../api.js";
@@ -246,6 +259,30 @@ function deleteConfirmedHandler() {
     })
     .catch((error) => {
       apiErrorHandler(error, toast);
+    });
+}
+
+// Note Duplication
+function duplicateHandler() {
+  duplicateNote(note.value.title)
+    .then((data) => {
+      toast.add(
+        getToastOptions(`Duplicated as '${data.title}' ✓`, "Success", "success"),
+      );
+      router.push({ name: "note", params: { title: data.title } });
+    })
+    .catch((error) => {
+      if (error.response?.status === 404) {
+        toast.add(
+          getToastOptions(
+            "The note to duplicate could not be found.",
+            "Not Found",
+            "error",
+          ),
+        );
+      } else {
+        apiErrorHandler(error, toast);
+      }
     });
 }
 

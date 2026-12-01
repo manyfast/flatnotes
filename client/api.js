@@ -123,6 +123,17 @@ export async function updateNote(title, newTitle, newContent) {
   }
 }
 
+export async function duplicateNote(title) {
+  try {
+    const response = await api.post(
+      `api/notes/${encodeURIComponent(title)}/duplicate`,
+    );
+    return new Note(response.data);
+  } catch (response) {
+    return Promise.reject(response);
+  }
+}
+
 export async function deleteNote(title) {
   try {
     await api.delete(`api/notes/${encodeURIComponent(title)}`);
