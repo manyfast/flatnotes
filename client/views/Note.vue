@@ -102,6 +102,15 @@
       </div>
     </div>
 
+    <!-- Last Modified -->
+    <div
+      v-if="!editMode && !isNewNote && note.lastModified"
+      class="mt-1 text-sm text-theme-text-muted"
+      :title="note.lastModifiedAsString"
+    >
+      Last modified {{ lastModifiedRelative }}
+    </div>
+
     <hr v-if="!editMode" class="my-4 border-theme-border" />
 
     <!-- Content -->
@@ -190,6 +199,9 @@ const newTitle = ref();
 const toast = useToast();
 const toastEditor = ref();
 const unsavedChanges = ref(false);
+const lastModifiedRelative = computed(() =>
+  formatRelativeTime(note.value.lastModified),
+);
 
 function init() {
   // Return if we already have the note e.g. When we rename a note, the route prop would change but we’d already have the note.
@@ -544,6 +556,28 @@ function keydownHandler(event) {
 }
 
 // Helpers
+function formatRelativeTime(unixSeconds) {
+  if (!unixSeconds) {
+    return "";
+  }
+  const seconds = Math.round(unixSeconds - Date.now() / 1000);
+  const units = [
+    ["year", 60 * 60 * 24 * 365],
+    ["month", 60 * 60 * 24 * 30],
+    ["week", 60 * 60 * 24 * 7],
+    ["day", 60 * 60 * 24],
+    ["hour", 60 * 60],
+    ["minute", 60],
+  ];
+  const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  for (const [unit, unitSeconds] of units) {
+    if (Math.abs(seconds) >= unitSeconds) {
+      return formatter.format(Math.round(seconds / unitSeconds), unit);
+    }
+  }
+  return "just now";
+}
+
 function entityTooLargeToast(entityName) {
   toast.add(
     getToastOptions(
