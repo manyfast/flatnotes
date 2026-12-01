@@ -102,16 +102,6 @@
       </div>
     </div>
 
-    <!-- Note Stats -->
-    <div
-      v-if="!editMode && !isNewNote && note.content"
-      class="mt-1 text-sm text-theme-text-muted print:hidden"
-    >
-      {{ wordCount.toLocaleString() }}
-      {{ wordCount === 1 ? "word" : "words" }} · {{ readingTimeMinutes }} min
-      read
-    </div>
-
     <hr v-if="!editMode" class="my-4 border-theme-border" />
 
     <!-- Content -->
@@ -200,11 +190,6 @@ const newTitle = ref();
 const toast = useToast();
 const toastEditor = ref();
 const unsavedChanges = ref(false);
-const wordsPerMinute = 200;
-const wordCount = computed(() => countWords(note.value.content));
-const readingTimeMinutes = computed(() =>
-  Math.max(1, Math.ceil(wordCount.value / wordsPerMinute)),
-);
 
 function init() {
   // Return if we already have the note e.g. When we rename a note, the route prop would change but we’d already have the note.
@@ -559,19 +544,6 @@ function keydownHandler(event) {
 }
 
 // Helpers
-function countWords(markdown) {
-  if (!markdown) {
-    return 0;
-  }
-  const text = markdown
-    .replace(/```[\s\S]*?```/g, " ") // fenced code blocks
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ") // images
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // links -> link text
-    .replace(/[#>*_`~|-]/g, " "); // markdown syntax
-  const matches = text.match(/\S+/g);
-  return matches ? matches.length : 0;
-}
-
 function entityTooLargeToast(entityName) {
   toast.add(
     getToastOptions(
