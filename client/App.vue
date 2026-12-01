@@ -63,13 +63,21 @@ Mousetrap.bindGlobal("ctrl+alt+h", () => {
   }
 });
 
+// 'CTRL + ALT/OPT + F' to open search
+Mousetrap.bindGlobal("ctrl+alt+f", () => {
+  if (route.name !== "login") {
+    toggleSearchModal();
+    return false;
+  }
+});
+
 // '?' to show keyboard shortcuts
 Mousetrap.bind("?", () => {
   if (route.name !== "login") {
     toast.add({
       severity: "info",
       summary: "Keyboard shortcuts",
-      detail: "/ Search · Ctrl+Alt+N New note · Ctrl+Alt+H Home",
+      detail: "/ or Ctrl+Alt+F Search · Ctrl+Alt+N New note · Ctrl+Alt+H Home",
       life: 6000,
     });
     return false;
