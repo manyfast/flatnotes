@@ -3,7 +3,7 @@
   <ConfirmModal
     v-model="isDeleteModalVisible"
     title="Confirm Deletion"
-    :message="`Are you sure you want to delete the note '${note.title}'? It will be moved to the .trash folder.`"
+    :message="`Are you sure you want to delete the note '${note.title}'?`"
     confirmButtonText="Delete"
     confirmButtonStyle="danger"
     @confirm="deleteConfirmedHandler"
@@ -54,22 +54,6 @@
 
       <!-- Buttons -->
       <div class="flex shrink-0 self-end md:self-baseline print:hidden">
-        <!-- Download Button -->
-        <CustomButton
-          v-show="!isNewNote && !editMode"
-          label="Download"
-          :iconPath="mdilDownload"
-          @click="downloadHandler"
-          class="mr-1"
-        />
-        <!-- Duplicate Button -->
-        <CustomButton
-          v-show="canModify && !isNewNote && !editMode"
-          label="Duplicate"
-          :iconPath="mdilContentDuplicate"
-          @click="duplicateHandler"
-          class="mr-1"
-        />
         <!-- Delete Button -->
         <CustomButton
           v-show="canModify && !isNewNote"
@@ -100,15 +84,6 @@
           @click="toggleEditModeHandler"
         />
       </div>
-    </div>
-
-    <!-- Last Modified -->
-    <div
-      v-if="!editMode && !isNewNote && note.lastModified"
-      class="mt-1 text-sm text-theme-text-muted"
-      :title="note.lastModifiedAsString"
-    >
-      Last modified {{ lastModifiedRelative }}
     </div>
 
     <hr v-if="!editMode" class="my-4 border-theme-border" />
@@ -145,12 +120,7 @@
 
 <script setup>
 import { mdiNoteOffOutline } from "@mdi/js";
-import {
-  mdilContentDuplicate,
-  mdilContentSave,
-  mdilDelete,
-  mdilDownload,
-} from "@mdi/light-js";
+import { mdilContentSave, mdilDelete } from "@mdi/light-js";
 import Mousetrap from "mousetrap";
 import { useToast } from "primevue/usetoast";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
@@ -161,7 +131,6 @@ import {
   createAttachment,
   createNote,
   deleteNote,
-  duplicateNote,
   getNote,
   updateNote,
 } from "../api.js";
@@ -199,9 +168,6 @@ const newTitle = ref();
 const toast = useToast();
 const toastEditor = ref();
 const unsavedChanges = ref(false);
-const lastModifiedRelative = computed(() =>
-  formatRelativeTime(note.value.lastModified),
-);
 
 function init() {
   // Return if we already have the note e.g. When we rename a note, the route prop would change but we’d already have the note.
@@ -275,51 +241,12 @@ function deleteHandler() {
 function deleteConfirmedHandler() {
   deleteNote(note.value.title)
     .then(() => {
-      toast.add(getToastOptions("Note moved to trash ✓", "Success", "success"));
+      toast.add(getToastOptions("Note deleted ✓", "Success", "success"));
       router.push({ name: "home" });
     })
     .catch((error) => {
       apiErrorHandler(error, toast);
     });
-}
-
-// Note Duplication
-function duplicateHandler() {
-  duplicateNote(note.value.title)
-    .then((data) => {
-      toast.add(
-        getToastOptions(`Duplicated as '${data.title}' ✓`, "Success", "success"),
-      );
-      router.push({ name: "note", params: { title: data.title } });
-    })
-    .catch((error) => {
-      if (error.response?.status === 404) {
-        toast.add(
-          getToastOptions(
-            "The note to duplicate could not be found.",
-            "Not Found",
-            "error",
-          ),
-        );
-      } else {
-        apiErrorHandler(error, toast);
-      }
-    });
-}
-
-// Note Download
-function downloadHandler() {
-  const blob = new Blob([note.value.content ?? ""], {
-    type: "text/markdown;charset=utf-8",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${note.value.title}.md`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
 // Note Saving
@@ -481,7 +408,7 @@ function postAttachment(file) {
           ),
         );
       } else if (error.response?.status == 413) {
-        entityTooLargeToast("attachment", error.response?.data?.detail);
+        entityTooLargeToast("attachment");
       } else {
         apiErrorHandler(error, toast);
       }
@@ -556,33 +483,10 @@ function keydownHandler(event) {
 }
 
 // Helpers
-function formatRelativeTime(unixSeconds) {
-  if (!unixSeconds) {
-    return "";
-  }
-  const seconds = Math.round(unixSeconds - Date.now() / 1000);
-  const units = [
-    ["year", 60 * 60 * 24 * 365],
-    ["month", 60 * 60 * 24 * 30],
-    ["week", 60 * 60 * 24 * 7],
-    ["day", 60 * 60 * 24],
-    ["hour", 60 * 60],
-    ["minute", 60],
-  ];
-  const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
-  for (const [unit, unitSeconds] of units) {
-    if (Math.abs(seconds) >= unitSeconds) {
-      return formatter.format(Math.round(seconds / unitSeconds), unit);
-    }
-  }
-  return "just now";
-}
-
-function entityTooLargeToast(entityName, detail) {
+function entityTooLargeToast(entityName) {
   toast.add(
     getToastOptions(
-      detail ||
-        `This ${entityName} is too large. Please try again with a smaller ${entityName} or adjust your server configuration.`,
+      `This ${entityName} is too large. Please try again with a smaller ${entityName} or adjust your server configuration.`,
       "Failure",
       "error",
     ),

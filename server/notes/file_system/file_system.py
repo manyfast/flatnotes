@@ -101,39 +101,11 @@ class FileSystemNotes(BaseNotes):
             last_modified=os.path.getmtime(filepath),
         )
 
-    def duplicate(self, title: str) -> Note:
-        """Duplicate a specific note under a new, unique title.
-
-        The copy is titled "<title> (copy)". If that already exists, a number
-        is appended e.g. "<title> (copy 2)", "<title> (copy 3)" etc.
-        """
-        is_valid_filename(title)
-        source = self.get(title)
-        new_title = f"{title} (copy)"
-        counter = 2
-        while os.path.isfile(self._path_from_title(new_title)):
-            new_title = f"{title} (copy {counter})"
-            counter += 1
-        return self.create(NoteCreate(title=new_title, content=source.content))
-
     def delete(self, title: str) -> None:
-        """Delete a specific note by moving it into the trash folder.
-
-        Trashed notes are kept in "<FLATNOTES_PATH>/.trash" so they can be
-        recovered manually. They are not indexed or returned by searches.
-        """
+        """Delete a specific note."""
         is_valid_filename(title)
         filepath = self._path_from_title(title)
-        if not os.path.isfile(filepath):
-            raise FileNotFoundError(f"'{title}' not found.")
-        os.makedirs(self._trash_path, exist_ok=True)
-        trash_filepath = os.path.join(self._trash_path, title + MARKDOWN_EXT)
-        if os.path.exists(trash_filepath):
-            timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H-%M-%SZ")
-            trash_filepath = os.path.join(
-                self._trash_path, f"{title}_{timestamp}{MARKDOWN_EXT}"
-            )
-        shutil.move(filepath, trash_filepath)
+        os.remove(filepath)
 
     def search(
         self,
@@ -190,10 +162,6 @@ class FileSystemNotes(BaseNotes):
     @property
     def _index_path(self):
         return os.path.join(self.storage_path, ".flatnotes")
-
-    @property
-    def _trash_path(self):
-        return os.path.join(self.storage_path, ".trash")
 
     def _path_from_title(self, title: str) -> str:
         return os.path.join(self.storage_path, title + MARKDOWN_EXT)

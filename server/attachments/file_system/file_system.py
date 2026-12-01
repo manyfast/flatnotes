@@ -7,14 +7,9 @@ from fastapi import UploadFile
 from fastapi.responses import FileResponse
 
 from helpers import get_env, is_valid_filename
-from logger import logger
 
-from ..base import AttachmentTooLargeError, BaseAttachments
+from ..base import BaseAttachments
 from ..models import AttachmentCreateResponse
-
-
-DEFAULT_MAX_SIZE_MB = 10
-CHUNK_SIZE = 1024 * 1024
 
 
 class FileSystemAttachments(BaseAttachments):
@@ -26,7 +21,6 @@ class FileSystemAttachments(BaseAttachments):
             )
         self.storage_path = os.path.join(self.base_path, "attachments")
         os.makedirs(self.storage_path, exist_ok=True)
-        self.max_size_bytes = self._load_max_size_bytes()
 
     def create(self, file: UploadFile) -> AttachmentCreateResponse:
         """Create a new attachment."""
@@ -50,35 +44,8 @@ class FileSystemAttachments(BaseAttachments):
 
     def _save_file(self, file: UploadFile):
         filepath = os.path.join(self.storage_path, file.filename)
-        if not self.max_size_bytes:
-            with open(filepath, "xb") as f:
-                shutil.copyfileobj(file.file, f)
-            return
-        written = 0
-        try:
-            with open(filepath, "xb") as f:
-                while chunk := file.file.read(CHUNK_SIZE):
-                    written += len(chunk)
-                    if written > self.max_size_bytes:
-                        raise AttachmentTooLargeError(
-                            self.max_size_bytes // (1024 * 1024)
-                        )
-                    f.write(chunk)
-        except AttachmentTooLargeError:
-            os.remove(filepath)
-            raise
-
-    def _load_max_size_bytes(self) -> int:
-        """Load the maximum attachment size (in MB) from the environment.
-        A value of 0 disables the limit."""
-        key = "FLATNOTES_ATTACHMENT_MAX_SIZE_MB"
-        value = get_env(
-            key, mandatory=False, default=DEFAULT_MAX_SIZE_MB, cast_int=True
-        )
-        if value < 0:
-            logger.error(f"Invalid value '{value}' for {key}. Must be >= 0.")
-            raise SystemExit(1)
-        return value * 1024 * 1024
+        with open(filepath, "xb") as f:
+            shutil.copyfileobj(file.file, f)
 
     def _datetime_suffix_filename(self, filename: str) -> str:
         """Add a timestamp suffix to the filename."""

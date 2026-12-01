@@ -5,7 +5,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 import api_messages
-from attachments.base import AttachmentTooLargeError, BaseAttachments
+from attachments.base import BaseAttachments
 from attachments.models import AttachmentCreateResponse
 from auth.base import BaseAuth
 from auth.models import Login, Token
@@ -127,24 +127,6 @@ if global_config.auth_type != AuthType.READ_ONLY:
         except FileNotFoundError:
             raise HTTPException(404, api_messages.note_not_found)
 
-    # Duplicate Note
-    @router.post(
-        "/api/notes/{title}/duplicate",
-        dependencies=auth_deps,
-        response_model=Note,
-    )
-    def duplicate_note(title: str):
-        """Create a copy of an existing note."""
-        try:
-            return note_storage.duplicate(title)
-        except ValueError:
-            raise HTTPException(
-                status_code=400,
-                detail=api_messages.invalid_note_title,
-            )
-        except FileNotFoundError:
-            raise HTTPException(404, api_messages.note_not_found)
-
     # Delete Note
     @router.delete(
         "/api/notes/{title}",
@@ -261,13 +243,6 @@ if global_config.auth_type != AuthType.READ_ONLY:
             )
         except FileExistsError:
             raise HTTPException(409, api_messages.attachment_exists)
-        except AttachmentTooLargeError as e:
-            raise HTTPException(
-                413,
-                api_messages.attachment_too_large.format(
-                    max_size_mb=e.max_size_mb
-                ),
-            )
 
 
 # endregion
