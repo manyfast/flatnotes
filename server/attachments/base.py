@@ -6,6 +6,13 @@ from fastapi.responses import FileResponse
 from .models import AttachmentCreateResponse
 
 
+class AttachmentTooLargeError(Exception):
+    """Raised when an uploaded attachment exceeds the configured size
+    limit."""
+
+    pass
+
+
 class BaseAttachments(ABC):
     @abstractmethod
     def create(self, file: UploadFile) -> AttachmentCreateResponse:

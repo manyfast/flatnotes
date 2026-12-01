@@ -5,7 +5,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 import api_messages
-from attachments.base import BaseAttachments
+from attachments.base import AttachmentTooLargeError, BaseAttachments
 from attachments.models import AttachmentCreateResponse
 from auth.base import BaseAuth
 from auth.models import Login, Token
@@ -261,6 +261,8 @@ if global_config.auth_type != AuthType.READ_ONLY:
             )
         except FileExistsError:
             raise HTTPException(409, api_messages.attachment_exists)
+        except AttachmentTooLargeError:
+            raise HTTPException(413, api_messages.attachment_too_large)
 
 
 # endregion
