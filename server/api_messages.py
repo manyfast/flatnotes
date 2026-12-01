@@ -7,7 +7,8 @@ attachment_exists = (
     "exists."
 )
 attachment_too_large = (
-    "Cannot create attachment. The file exceeds the maximum attachment size."
+    "Cannot create attachment. The file exceeds the maximum attachment size "
+    "of {max_size_mb} MB."
 )
 attachment_not_found = "The specified attachment cannot be found."
 invalid_attachment_filename = (

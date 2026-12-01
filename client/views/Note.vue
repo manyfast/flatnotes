@@ -481,7 +481,7 @@ function postAttachment(file) {
           ),
         );
       } else if (error.response?.status == 413) {
-        entityTooLargeToast("attachment");
+        entityTooLargeToast("attachment", error.response?.data?.detail);
       } else {
         apiErrorHandler(error, toast);
       }
@@ -578,10 +578,11 @@ function formatRelativeTime(unixSeconds) {
   return "just now";
 }
 
-function entityTooLargeToast(entityName) {
+function entityTooLargeToast(entityName, detail) {
   toast.add(
     getToastOptions(
-      `This ${entityName} is too large. Please try again with a smaller ${entityName} or adjust your server configuration.`,
+      detail ||
+        `This ${entityName} is too large. Please try again with a smaller ${entityName} or adjust your server configuration.`,
       "Failure",
       "error",
     ),

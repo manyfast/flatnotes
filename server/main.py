@@ -261,8 +261,13 @@ if global_config.auth_type != AuthType.READ_ONLY:
             )
         except FileExistsError:
             raise HTTPException(409, api_messages.attachment_exists)
-        except AttachmentTooLargeError:
-            raise HTTPException(413, api_messages.attachment_too_large)
+        except AttachmentTooLargeError as e:
+            raise HTTPException(
+                413,
+                api_messages.attachment_too_large.format(
+                    max_size_mb=e.max_size_mb
+                ),
+            )
 
 
 # endregion

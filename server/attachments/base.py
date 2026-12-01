@@ -10,7 +10,11 @@ class AttachmentTooLargeError(Exception):
     """Raised when an uploaded attachment exceeds the configured size
     limit."""
 
-    pass
+    def __init__(self, max_size_mb: int):
+        self.max_size_mb = max_size_mb
+        super().__init__(
+            f"Attachment exceeds the maximum size of {max_size_mb} MB."
+        )
 
 
 class BaseAttachments(ABC):

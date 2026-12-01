@@ -13,7 +13,7 @@ from ..base import AttachmentTooLargeError, BaseAttachments
 from ..models import AttachmentCreateResponse
 
 
-DEFAULT_MAX_SIZE_MB = 25
+DEFAULT_MAX_SIZE_MB = 10
 CHUNK_SIZE = 1024 * 1024
 
 
@@ -61,8 +61,7 @@ class FileSystemAttachments(BaseAttachments):
                     written += len(chunk)
                     if written > self.max_size_bytes:
                         raise AttachmentTooLargeError(
-                            f"'{file.filename}' exceeds the maximum "
-                            f"attachment size of {self.max_size_bytes} bytes."
+                            self.max_size_bytes // (1024 * 1024)
                         )
                     f.write(chunk)
         except AttachmentTooLargeError:
