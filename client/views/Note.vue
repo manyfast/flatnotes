@@ -62,14 +62,6 @@
           @click="downloadHandler"
           class="mr-1"
         />
-        <!-- Duplicate Button -->
-        <CustomButton
-          v-show="canModify && !isNewNote && !editMode"
-          label="Duplicate"
-          :iconPath="mdilContentDuplicate"
-          @click="duplicateHandler"
-          class="mr-1"
-        />
         <!-- Delete Button -->
         <CustomButton
           v-show="canModify && !isNewNote"
@@ -147,7 +139,6 @@
 <script setup>
 import { mdiNoteOffOutline } from "@mdi/js";
 import {
-  mdilContentDuplicate,
   mdilContentSave,
   mdilDelete,
   mdilDownload,
@@ -162,7 +153,6 @@ import {
   createAttachment,
   createNote,
   deleteNote,
-  duplicateNote,
   getNote,
   updateNote,
 } from "../api.js";
@@ -283,30 +273,6 @@ function deleteConfirmedHandler() {
     })
     .catch((error) => {
       apiErrorHandler(error, toast);
-    });
-}
-
-// Note Duplication
-function duplicateHandler() {
-  duplicateNote(note.value.title)
-    .then((data) => {
-      toast.add(
-        getToastOptions(`Duplicated as '${data.title}' ✓`, "Success", "success"),
-      );
-      router.push({ name: "note", params: { title: data.title } });
-    })
-    .catch((error) => {
-      if (error.response?.status === 404) {
-        toast.add(
-          getToastOptions(
-            "The note to duplicate could not be found.",
-            "Not Found",
-            "error",
-          ),
-        );
-      } else {
-        apiErrorHandler(error, toast);
-      }
     });
 }
 
