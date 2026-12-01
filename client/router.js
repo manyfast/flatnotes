@@ -70,6 +70,8 @@ router.afterEach((to) => {
     } else {
       title = "New Note - " + title;
     }
+  } else if (to.name === "search" && to.query[constants.params.searchTerm]) {
+    title = `Search: ${to.query[constants.params.searchTerm]} - ${title}`;
   }
   document.title = title;
 });
