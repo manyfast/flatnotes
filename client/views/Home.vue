@@ -10,7 +10,7 @@
       >
         <p
           v-if="notes.length > 0"
-          class="mb-2 text-xs font-bold uppercase text-theme-text-very-muted"
+          class="mb-3 text-xs font-bold uppercase tracking-wide text-theme-text-very-muted"
         >
           {{ globalStore.config.quickAccessTitle }}
         </p>
@@ -74,7 +74,7 @@ function init() {
     globalStore.config.quickAccessSort === "title"
       ? "asc"
       : "desc",
-    // Limit is increased by 1 to check if there are more notes than the limit.
+    // Fetch one extra note so we know whether to show the "Show more" button.
     globalStore.config.quickAccessLimit + 1,
   )
     .then((data) => {
