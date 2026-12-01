@@ -472,8 +472,12 @@ Mousetrap.bind("e", () => {
 });
 
 function keydownHandler(event) {
-  // Ctrl + Enter to save
-  if ((event.ctrlKey || event.metaKey) && event.key == "Enter") {
+  // Ctrl + Enter or Ctrl + S to save
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    (event.key == "Enter" || event.key.toLowerCase() == "s")
+  ) {
+    event.preventDefault();
     saveHandler((close = false));
   }
   // Escape to exit edit mode
