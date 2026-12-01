@@ -96,7 +96,7 @@
 
     <!-- Note Stats -->
     <div
-      v-if="!editMode && !isNewNote && note.content"
+      v-if="!editMode && !isNewNote && wordCount >= 20"
       class="mt-1 text-sm text-theme-text-muted print:hidden"
     >
       {{ wordCount.toLocaleString() }}
