@@ -14,6 +14,12 @@
         >
           {{ globalStore.config.quickAccessTitle }}
         </p>
+        <p
+          v-if="notes.length === 0"
+          class="text-sm text-theme-text-muted"
+        >
+          No notes yet. Press Ctrl+Alt+N to create your first note.
+        </p>
         <RouterLink
           v-for="note in notes.slice(0, globalStore.config.quickAccessLimit)"
           :to="{ name: 'note', params: { title: note.title } }"
