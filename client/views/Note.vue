@@ -190,7 +190,7 @@ const newTitle = ref();
 const toast = useToast();
 const toastEditor = ref();
 const unsavedChanges = ref(false);
-const wordsPerMinute = 250;
+const wordsPerMinute = 300;
 const wordCount = computed(() => countWords(note.value.content));
 const readingTimeMinutes = computed(() =>
   Math.max(1, Math.ceil(wordCount.value / wordsPerMinute)),
