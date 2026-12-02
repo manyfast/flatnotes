@@ -13,7 +13,7 @@ from ..base import AttachmentTooLargeError, BaseAttachments
 from ..models import AttachmentCreateResponse
 
 
-DEFAULT_MAX_SIZE_MB = 10
+DEFAULT_MAX_SIZE_MB = 5
 CHUNK_SIZE = 1024 * 1024
 
 
